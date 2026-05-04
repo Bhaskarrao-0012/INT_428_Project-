@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PunjabRent AI — Smart Rental Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Gurmukhi:wght@400;700&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ed;--surface:#ffffff;--s2:#f2ede5;--s3:#ece5d8;
+  --border:#ddd4c0;--border2:#c9bda6;
+  --accent:#c05418;--al:#fdf0e8;
+  --a2:#1a6b45;--a2l:#e5f3ec;
+  --gold:#9a6e00;--goldl:#fdf6e3;
+  --text:#1c1208;--muted:#7a6848;--muted2:#a8956e;
+  --red:#b83220;--redl:#fdecea;
+  --shadow:0 1px 3px rgba(80,40,0,.07);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* SIDEBAR */
+.sb{position:fixed;left:0;top:0;bottom:0;width:232px;background:#1a0e04;display:flex;flex-direction:column;z-index:100;}
+.sb-logo{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,.07);}
+.sb-g{font-family:'Noto Serif Gurmukhi',serif;font-size:15px;color:#f0a840;letter-spacing:.5px;margin-bottom:3px;}
+.sb-e{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.4px;}
+.sb-e span{color:#f0a840;}
+.sb-tag{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:2px;text-transform:uppercase;margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.nl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,.2);padding:12px 10px 5px;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.5);transition:all .15s;margin-bottom:1px;}
+.ni:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);}
+.ni.active{background:var(--accent);color:#fff;font-weight:600;}
+.ni-ic{font-size:14px;width:18px;text-align:center;}
+.nb{margin-left:auto;background:var(--red);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700;}
+.sb-foot{padding:12px;border-top:1px solid rgba(255,255,255,.07);}
+.ai-pill{background:rgba(240,168,64,.1);border:1px solid rgba(240,168,64,.2);border-radius:8px;padding:9px 11px;}
+.ai-dot{width:6px;height:6px;background:#f0a840;border-radius:50%;display:inline-block;margin-right:6px;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+.ai-t{font-size:11px;color:#f0a840;font-weight:600;}
+.ai-s{font-size:10px;color:rgba(240,168,64,.5);margin-top:1px;}
+
+/* MAIN */
+.main{margin-left:232px;min-height:100vh;}
+.topbar{position:sticky;top:0;background:rgba(247,243,237,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px 26px;display:flex;align-items:center;justify-content:space-between;z-index:50;}
+.pt{font-size:16px;font-weight:700;}
+.bc{font-size:11px;color:var(--muted2);}
+.ta{display:flex;align-items:center;gap:9px;}
+.sbx{position:relative;}
+.sbx input{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px 11px 7px 30px;font-size:12px;color:var(--text);font-family:inherit;width:190px;}
+.sbx input:focus{outline:none;border-color:var(--accent);}
+.si{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted2);}
+.btn{padding:7px 15px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.bp{background:var(--accent);color:#fff;}
+.bp:hover{background:#a84512;transform:translateY(-1px);}
+.bg2{background:var(--surface);border:1px solid var(--border);color:var(--text);}
+.bg2:hover{border-color:var(--accent);color:var(--accent);}
+.bgreen{background:var(--a2);color:#fff;}
+.bgreen:hover{background:#155c3a;}
+.bsm{padding:5px 10px;font-size:11px;}
+.bdanger{background:var(--redl);border:1px solid rgba(184,50,32,.2);color:var(--red);}
+
+/* CONTENT */
+.content{padding:22px 26px;}
+.page{display:none;animation:fi .2s ease;}
+.page.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* STAT CARDS */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2.5px;}
+.sc.cg::before{background:var(--a2);}
+.sc.cr::before{background:var(--red);}
+.sc.co::before{background:var(--accent);}
+.sc.ck::before{background:var(--gold);}
+.slb{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);margin-bottom:7px;}
+.sv{font-size:26px;font-weight:800;letter-spacing:-.8px;}
+.ss{font-size:10px;color:var(--muted2);margin-top:3px;font-family:'JetBrains Mono',monospace;}
+.sem{position:absolute;right:12px;bottom:10px;font-size:28px;opacity:.07;}
+
+/* PANELS */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:11px;overflow:hidden;box-shadow:var(--shadow);}
+.ph{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--s2);}
+.ptt{font-size:12px;font-weight:700;}
+.pb{padding:16px;}
+.gc2{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:16px;}
+.gc3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.mb16{margin-bottom:16px;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);padding:0 0 9px;border-bottom:1px solid var(--border);}
+td{padding:10px 0;font-size:12px;border-bottom:1px solid rgba(220,210,190,.4);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+th:not(:first-child),td:not(:first-child){padding-left:9px;}
+.tr:hover td{background:var(--s2);}
+
+/* BADGES */
+.bdg{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;font-family:'JetBrains Mono',monospace;}
+.paid{background:var(--a2l);color:#135735;border:1px solid rgba(26,107,69,.18);}
+.pending{background:var(--goldl);color:#6b4a00;border:1px solid rgba(154,110,0,.18);}
+.overdue{background:var(--redl);color:var(--red);border:1px solid rgba(184,50,32,.18);}
+.low{background:var(--a2l);color:#135735;border:1px solid rgba(26,107,69,.18);}
+.medium{background:var(--goldl);color:#6b4a00;border:1px solid rgba(154,110,0,.18);}
+.high{background:var(--redl);color:var(--red);border:1px solid rgba(184,50,32,.18);}
+.city-bdg{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;background:var(--al);color:var(--accent);font-weight:600;}
+
+/* AVATAR */
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.tc{display:flex;align-items:center;gap:8px;}
+.tn{font-weight:600;font-size:12px;}
+.te{font-size:10px;color:var(--muted2);font-family:'JetBrains Mono',monospace;}
+
+/* MODAL */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;}
+.moverlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;animation:su .22s ease;}
+@keyframes su{from{transform:translateY(14px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.mt{font-size:17px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.mx{cursor:pointer;color:var(--muted2);font-size:18px;line-height:1;}
+.mx:hover{color:var(--text);}
+
+/* FORM */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fi{display:flex;flex-direction:column;gap:4px;}
+.fi.full{grid-column:1/-1;}
+label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+input,select,textarea{background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:8px 11px;color:var(--text);font-size:12px;font-family:inherit;transition:border-color .2s;width:100%;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(192,84,24,.08);}
+.fa{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:13px;border-top:1px solid var(--border);}
+
+/* RISK BAR */
+.rb{width:65px;height:5px;background:var(--s3);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:5px;}
+.rf{height:100%;border-radius:3px;}
+
+/* CHART BARS */
+.cbars{display:flex;align-items:flex-end;gap:5px;height:100px;padding:0 2px;}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;border-radius:3px 3px 0 0;cursor:pointer;}
+.bar:hover{filter:brightness(.85);}
+.bl{font-size:9px;color:var(--muted2);font-family:'JetBrains Mono',monospace;}
+.bv{font-size:9px;font-weight:600;color:var(--text);}
+
+/* DONUT */
+.dw{position:relative;width:95px;height:95px;flex-shrink:0;}
+
+/* AI CHAT PANEL */
+.aip{background:#1a0e04;border:1px solid rgba(240,168,64,.15);border-radius:11px;overflow:hidden;}
+.aihd{padding:12px 15px;border-bottom:1px solid rgba(240,168,64,.12);display:flex;align-items:center;gap:8px;}
+.aitl{font-size:12px;font-weight:700;color:#f0a840;}
+.amsgs{padding:12px 15px;min-height:280px;max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
+.msg-ai{background:rgba(240,168,64,.09);border:1px solid rgba(240,168,64,.12);border-radius:9px 9px 9px 2px;padding:10px 13px;font-size:12px;line-height:1.65;color:rgba(255,255,255,.85);align-self:flex-start;max-width:92%;}
+.msg-u{background:rgba(192,84,24,.25);border:1px solid rgba(192,84,24,.3);border-radius:9px 9px 2px 9px;padding:10px 13px;font-size:12px;line-height:1.65;color:rgba(255,255,255,.8);align-self:flex-end;max-width:92%;text-align:right;}
+.aiir{padding:9px 13px;border-top:1px solid rgba(240,168,64,.12);display:flex;gap:7px;}
+.aii{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 11px;color:#fff;font-size:12px;font-family:inherit;}
+.aii::placeholder{color:rgba(255,255,255,.25);}
+.aii:focus{outline:none;border-color:rgba(240,168,64,.4);}
+.aisnd{background:var(--accent);border:none;color:#fff;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.aisnd:hover{background:#a84512;}
+.typing-dots{display:inline-flex;gap:3px;align-items:center;padding:2px 0;}
+.typing-dots span{width:5px;height:5px;background:#f0a840;border-radius:50%;animation:td 1.1s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.18s;}
+.typing-dots span:nth-child(3){animation-delay:.36s;}
+@keyframes td{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-5px);}}
+.chips{padding:8px 13px;display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid rgba(240,168,64,.08);}
+.chip{background:rgba(240,168,64,.08);border:1px solid rgba(240,168,64,.15);border-radius:20px;padding:4px 10px;font-size:10px;color:rgba(240,168,64,.8);cursor:pointer;font-family:inherit;transition:all .15s;}
+.chip:hover{background:rgba(240,168,64,.2);color:#f0a840;}
+
+/* INSIGHT CARDS */
+.ins{background:linear-gradient(135deg,var(--al),#fdf5ed);border:1px solid rgba(192,84,24,.13);border-radius:9px;padding:12px;margin-bottom:9px;}
+.ins:last-child{margin-bottom:0;}
+.ins-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);font-family:'JetBrains Mono',monospace;margin-bottom:5px;}
+.ins-txt{font-size:12px;line-height:1.65;color:var(--text);}
+
+/* TOAST */
+.toast{position:fixed;top:16px;right:16px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:11px 14px;display:flex;align-items:center;gap:9px;z-index:999;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.1);transform:translateX(120%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);max-width:300px;}
+.toast.show{transform:translateX(0);}
+.ts{border-left:2.5px solid var(--a2);}
+.te2{border-left:2.5px solid var(--red);}
+.ti{border-left:2.5px solid var(--gold);}
+
+/* PAY FORM */
+.pay-form{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);}
+.pay-form h3{font-size:14px;font-weight:700;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.pr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+.pr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+
+/* FILTER */
+.fb{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:inherit;transition:all .15s;margin-right:4px;}
+.fb.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.fb:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 16px;color:var(--muted2);}
+.empty-i{font-size:36px;margin-bottom:8px;}
+
+/* PUNJAB HEADER */
+.phdr{background:linear-gradient(135deg,var(--accent),#8c3c10);color:#fff;padding:13px 16px;border-radius:10px;margin-bottom:16px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;}
+.phdr::after{content:'☬';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:36px;opacity:.13;}
+.phdr-t{font-size:14px;font-weight:700;}
+.phdr-s{font-size:11px;opacity:.72;margin-top:1px;}
+
+@keyframes pop{0%{transform:scale(.9);opacity:0;}70%{transform:scale(1.03);}100%{transform:scale(1);opacity:1;}}
+.pop{animation:pop .25s ease;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-g">ਪੰਜਾਬ ਕਿਰਾਇਆ</div>
+    <div class="sb-e">Punjab<span>Rent</span> AI</div>
+    <div class="sb-tag">Smart Property Manager</div>
+  </div>
+  <nav class="nav">
+    <div class="nl">Main</div>
+    <div class="ni active" onclick="go('dashboard')"><span class="ni-ic">⊞</span>Dashboard</div>
+    <div class="ni" onclick="go('tenants')"><span class="ni-ic">◎</span>Tenants</div>
+    <div class="ni" onclick="go('payments')"><span class="ni-ic">◈</span>Payments<span class="nb" id="ob">0</span></div>
+    <div class="ni" onclick="go('history')"><span class="ni-ic">◷</span>Payment History</div>
+    <div class="nl">Intelligence</div>
+    <div class="ni" onclick="go('aichat')"><span class="ni-ic">✦</span>AI Assistant</div>
+    <div class="ni" onclick="go('insights')"><span class="ni-ic">◬</span>AI Insights</div>
+    <div class="ni" onclick="go('reports')"><span class="ni-ic">◫</span>Reports</div>
+    <div class="ni" onclick="go('alerts')"><span class="ni-ic">◑</span>Alerts</div>
+  </nav>
+  <div class="sb-foot">
+    <div class="ai-pill">
+      <div><span class="ai-dot"></span><span class="ai-t">AI Engine Active</span></div>
+      <div class="ai-s">Offline · Rule-Based · Punjab</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="pt" id="ptitle">Dashboard</div>
+      <div class="bc">Punjab, India &nbsp;·&nbsp; <span id="cdate"></span></div>
+    </div>
+    <div class="ta">
+      <div class="sbx"><span class="si">🔍</span><input type="text" placeholder="Search tenants..." id="gs" oninput="handleGS()"></div>
+      <button class="btn bp" onclick="openM('atm')">+ Add Tenant</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="phdr">
+        <span style="font-size:26px;">🏙️</span>
+        <div><div class="phdr-t">Punjab Rental Portfolio</div><div class="phdr-s">Amritsar · Ludhiana · Chandigarh · Jalandhar · Patiala · Bathinda</div></div>
+      </div>
+      <div class="sgrid">
+        <div class="sc cg"><div class="sem">💰</div><div class="slb">Total Collected</div><div class="sv" id="sv1">₹0</div><div class="ss" id="ss1">This month</div></div>
+        <div class="sc cr"><div class="sem">⏰</div><div class="slb">Pending Dues</div><div class="sv" id="sv2">₹0</div><div class="ss" id="ss2">0 tenants</div></div>
+        <div class="sc co"><div class="sem">🏠</div><div class="slb">Total Tenants</div><div class="sv" id="sv3">0</div><div class="ss" id="ss3">Punjab</div></div>
+        <div class="sc ck"><div class="sem">📊</div><div class="slb">Collection Rate</div><div class="sv" id="sv4">0%</div><div class="ss" id="ss4">Current month</div></div>
+      </div>
+      <div class="gc2">
+        <div class="panel">
+          <div class="ph"><span class="ptt">Monthly Revenue (₹)</span><span style="font-size:10px;color:var(--muted2);font-family:'JetBrains Mono',monospace;">Last 6 months</span></div>
+          <div class="pb"><div class="cbars" id="rchart"></div></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><span class="ptt">Payment Status</span></div>
+          <div class="pb" style="display:flex;align-items:center;gap:18px;">
+            <div class="dw">
+              <svg viewBox="0 0 95 95" width="95" height="95" style="transform:rotate(-90deg)">
+                <circle cx="47.5" cy="47.5" r="34" fill="none" stroke="var(--s3)" stroke-width="11"/>
+                <circle cx="47.5" cy="47.5" r="34" fill="none" stroke="#1a6b45" stroke-width="11" stroke-dasharray="213.6" id="dp" stroke-dashoffset="213.6" stroke-linecap="round"/>
+                <circle cx="47.5" cy="47.5" r="34" fill="none" stroke="#9a6e00" stroke-width="11" stroke-dasharray="213.6" id="dq" stroke-dashoffset="213.6" stroke-linecap="round"/>
+                <circle cx="47.5" cy="47.5" r="34" fill="none" stroke="#b83220" stroke-width="11" stroke-dasharray="213.6" id="dr" stroke-dashoffset="213.6" stroke-linecap="round"/>
+              </svg>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <div style="font-size:18px;font-weight:800;" id="dc">0</div>
+                <div style="font-size:9px;color:var(--muted2);">total</div>
+              </div>
+            </div>
+            <div style="flex:1;font-size:12px;">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:7px;"><span style="width:8px;height:8px;background:#1a6b45;border-radius:2px;flex-shrink:0;display:inline-block;"></span>Paid<span style="margin-left:auto;font-weight:700;font-family:'JetBrains Mono',monospace;" id="lp">0</span></div>
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:7px;"><span style="width:8px;height:8px;background:#9a6e00;border-radius:2px;flex-shrink:0;display:inline-block;"></span>Pending<span style="margin-left:auto;font-weight:700;font-family:'JetBrains Mono',monospace;" id="lq">0</span></div>
+              <div style="display:flex;align-items:center;gap:7px;"><span style="width:8px;height:8px;background:#b83220;border-radius:2px;flex-shrink:0;display:inline-block;"></span>Overdue<span style="margin-left:auto;font-weight:700;font-family:'JetBrains Mono',monospace;" id="lr">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="gc2">
+        <div class="panel">
+          <div class="ph"><span class="ptt">Recent Payments</span><button class="btn bg2 bsm" onclick="go('history')">View All</button></div>
+          <div class="pb" style="padding:0 16px;">
+            <table><thead><tr><th>Tenant</th><th>City</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="rtbody"></tbody></table>
+          </div>
+        </div>
+        <div class="aip">
+          <div class="aihd"><span style="font-size:14px;">✦</span><span class="aitl">AI — Live Alerts</span><span class="typing-dots" style="margin-left:auto;"><span></span><span></span><span></span></span></div>
+          <div style="padding:12px 15px;max-height:200px;overflow-y:auto;" id="dalerts"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TENANTS -->
+    <div class="page" id="page-tenants">
+      <div style="display:flex;gap:9px;margin-bottom:14px;align-items:center;">
+        <div class="sbx" style="flex:1;"><span class="si">🔍</span><input type="text" placeholder="Search name, city, unit..." id="tsrc" oninput="renderT()" style="width:100%;"></div>
+        <select id="cf" onchange="renderT()" style="width:155px;"><option value="">All Punjab Cities</option><option>Amritsar</option><option>Ludhiana</option><option>Chandigarh</option><option>Jalandhar</option><option>Patiala</option><option>Bathinda</option><option>Mohali</option><option>Phagwara</option></select>
+        <button class="btn bp" onclick="openM('atm')">+ Add Tenant</button>
+      </div>
+      <div class="panel">
+        <div class="pb" style="padding:0 16px;">
+          <table><thead><tr><th>Tenant</th><th>City</th><th>Unit</th><th>Rent/Mo</th><th>Due Day</th><th>Status</th><th>AI Risk</th><th>Actions</th></tr></thead>
+          <tbody id="tbdy"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="page" id="page-payments">
+      <div class="pay-form">
+        <h3>📝 Record Rent Payment</h3>
+        <div class="pr3">
+          <div class="fi"><label>Select Tenant *</label><select id="pt" onchange="autofillRent()"><option value="">Choose tenant...</option></select></div>
+          <div class="fi"><label>Amount (₹) *</label><input type="number" id="pa" placeholder="e.g. 18000" min="0"></div>
+          <div class="fi"><label>Payment Date *</label><input type="date" id="pd"></div>
+        </div>
+        <div class="pr2">
+          <div class="fi"><label>Payment Mode</label>
+            <select id="pm"><option>Bank Transfer (NEFT/RTGS)</option><option>UPI (PhonePe/GPay/Paytm)</option><option>Cash</option><option>Cheque</option><option>IMPS</option><option>NACH / Auto-debit</option></select>
+          </div>
+          <div class="fi"><label>Billing Month *</label><input type="month" id="pbm"></div>
+        </div>
+        <div class="fi" style="margin-bottom:12px;"><label>Notes / Remarks</label><input type="text" id="pn" placeholder="e.g. paid via GPay, ref #12345"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div id="pwarn" style="font-size:11px;color:var(--red);font-weight:600;"></div>
+          <button class="btn bp" onclick="recordPayment()">✓ Record Payment</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ptt">Current Month — All Tenants</span><button class="btn bg2 bsm" onclick="renderPayPage()">↻ Refresh</button></div>
+        <div class="pb" style="padding:0 16px;">
+          <table><thead><tr><th>Tenant</th><th>City</th><th>Rent Due</th><th>Due Day</th><th>AI Risk</th><th>Status</th><th>Days</th><th>Action</th></tr></thead>
+          <tbody id="cstbdy"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+      <div style="display:flex;gap:7px;margin-bottom:14px;align-items:center;flex-wrap:wrap;">
+        <div>
+          <button class="fb active" onclick="setHF('all',this)">All</button>
+          <button class="fb" onclick="setHF('paid',this)">Paid</button>
+          <button class="fb" onclick="setHF('pending',this)">Pending</button>
+          <button class="fb" onclick="setHF('overdue',this)">Overdue</button>
+        </div>
+        <div class="sbx" style="flex:1;"><span class="si">🔍</span><input type="text" placeholder="Search history..." id="hsrc" oninput="renderH()" style="width:100%;"></div>
+      </div>
+      <div class="panel">
+        <div class="pb" style="padding:0 16px;">
+          <table><thead><tr><th>Tenant</th><th>City</th><th>Amount</th><th>Date Paid</th><th>Mode</th><th>Month</th><th>Status</th><th>Anomaly</th><th>Action</th></tr></thead>
+          <tbody id="hbdy"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANT (Rule-Based) -->
+    <div class="page" id="page-aichat">
+      <div class="phdr">
+        <span style="font-size:26px;">🤖</span>
+        <div><div class="phdr-t">AI Assistant — Punjab Rental Intelligence</div><div class="phdr-s">Intelligent rule-based engine · Works offline · Instant answers · No internet needed</div></div>
+      </div>
+      <div class="gc2" style="align-items:start;">
+        <div class="aip" style="border-radius:11px;">
+          <div class="aihd"><span style="font-size:14px;">✦</span><span class="aitl">AI Chat</span><span style="font-size:9px;color:rgba(240,168,64,.4);margin-left:auto;font-family:'JetBrains Mono',monospace;">INTELLIGENT ENGINE v1.0</span></div>
+          <div class="chips" id="qchips"></div>
+          <div class="amsgs" id="chatmsgs"></div>
+          <div class="aiir">
+            <input type="text" class="aii" id="chatinp" placeholder="Ask about tenant risk, payments, market rates..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="aisnd" onclick="sendChat()">Ask ↗</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="panel">
+            <div class="ph"><span class="ptt">Portfolio Health Score</span></div>
+            <div class="pb" style="text-align:center;" id="health-display"></div>
+          </div>
+          <div class="panel">
+            <div class="ph"><span class="ptt">Punjab Market Rates 2025</span></div>
+            <div class="pb" style="padding:0 16px;">
+              <table><thead><tr><th>City</th><th>1 BHK</th><th>2 BHK</th><th>3 BHK</th></tr></thead>
+              <tbody>
+                <tr class="tr"><td><span class="city-bdg">Amritsar</span></td><td>₹7–10k</td><td>₹12–18k</td><td>₹20–30k</td></tr>
+                <tr class="tr"><td><span class="city-bdg">Ludhiana</span></td><td>₹8–12k</td><td>₹15–22k</td><td>₹22–35k</td></tr>
+                <tr class="tr"><td><span class="city-bdg">Chandigarh</span></td><td>₹12–18k</td><td>₹20–32k</td><td>₹30–50k</td></tr>
+                <tr class="tr"><td><span class="city-bdg">Jalandhar</span></td><td>₹6–9k</td><td>₹10–16k</td><td>₹18–26k</td></tr>
+                <tr class="tr"><td><span class="city-bdg">Patiala</span></td><td>₹5–8k</td><td>₹9–14k</td><td>₹15–22k</td></tr>
+                <tr class="tr"><td><span class="city-bdg">Bathinda</span></td><td>₹4–7k</td><td>₹8–12k</td><td>₹12–18k</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI INSIGHTS -->
+    <div class="page" id="page-insights">
+      <div class="gc3">
+        <div class="panel"><div class="ph"><span class="ptt">🎯 Risk Analysis</span></div><div class="pb" id="riskc"></div></div>
+        <div class="panel"><div class="ph"><span class="ptt">📈 Collection Trends</span></div><div class="pb" id="trendc"></div></div>
+        <div class="panel"><div class="ph"><span class="ptt">⚠ Anomaly Detection</span></div><div class="pb" id="anomc"></div></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ptt">✦ AI Recommendations</span><button class="btn bg2 bsm" onclick="renderRecs()">↻ Refresh</button></div>
+        <div class="pb" id="recc"></div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div style="display:flex;gap:9px;margin-bottom:16px;align-items:center;flex-wrap:wrap;">
+        <select id="rm" style="width:140px;"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option selected>December</option></select>
+        <select id="ry" style="width:85px;"><option>2024</option><option selected>2025</option><option>2026</option></select>
+        <select id="rci" style="width:145px;"><option value="">All Punjab Cities</option><option>Amritsar</option><option>Ludhiana</option><option>Chandigarh</option><option>Jalandhar</option><option>Patiala</option><option>Bathinda</option></select>
+        <button class="btn bp" onclick="genReport()">Generate Report</button>
+        <button class="btn bg2" onclick="dlCSV()">⬇ Export CSV</button>
+      </div>
+      <div id="reportc"><div class="empty"><div class="empty-i">📊</div><div style="font-size:12px;">Select period and generate report</div></div></div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="page" id="page-alerts">
+      <div style="display:flex;gap:9px;margin-bottom:14px;">
+        <button class="btn bp" onclick="sendAll()">📨 Send All Reminders</button>
+        <button class="btn bg2" onclick="renderAlerts()">↻ Refresh</button>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="ptt">Notification Centre — Punjab</span></div>
+        <div class="pb" id="alertsbody"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ADD/EDIT TENANT MODAL -->
+<div class="moverlay" id="atm">
+  <div class="modal">
+    <div class="mt"><span id="mtitle">Add New Tenant</span><span class="mx" onclick="closeM('atm')">✕</span></div>
+    <input type="hidden" id="etid">
+    <div class="fg">
+      <div class="fi"><label>Full Name *</label><input type="text" id="tn" placeholder="e.g. Gurpreet Singh"></div>
+      <div class="fi"><label>Unit / Flat *</label><input type="text" id="tu" placeholder="e.g. B-204"></div>
+      <div class="fi"><label>City (Punjab) *</label><select id="tci"><option>Amritsar</option><option>Ludhiana</option><option>Chandigarh</option><option>Jalandhar</option><option>Patiala</option><option>Bathinda</option><option>Mohali</option><option>Phagwara</option></select></div>
+      <div class="fi"><label>Locality / Colony</label><input type="text" id="tl" placeholder="e.g. Model Town"></div>
+      <div class="fi"><label>Email</label><input type="email" id="tem" placeholder="tenant@email.com"></div>
+      <div class="fi"><label>Phone</label><input type="tel" id="tph" placeholder="+91 98XXXXXXXX"></div>
+      <div class="fi"><label>Monthly Rent (₹) *</label><input type="number" id="tr" placeholder="e.g. 18000"></div>
+      <div class="fi"><label>Due Date (day) *</label><input type="number" id="td2" min="1" max="31" placeholder="e.g. 5"></div>
+      <div class="fi"><label>Lease Start</label><input type="date" id="ts"></div>
+      <div class="fi"><label>Property / Building</label><input type="text" id="tpr" placeholder="e.g. Green Valley Apts"></div>
+      <div class="fi full"><label>Notes</label><textarea id="tno" rows="2" placeholder="Additional notes..."></textarea></div>
+    </div>
+    <div class="fa"><button class="btn bg2" onclick="closeM('atm')">Cancel</button><button class="btn bp" onclick="saveTenant()">Save Tenant</button></div>
+  </div>
+</div>
+
+<!-- VIEW TENANT MODAL -->
+<div class="moverlay" id="vm">
+  <div class="modal">
+    <div class="mt"><span>Tenant Profile</span><span class="mx" onclick="closeM('vm')">✕</span></div>
+    <div id="vc"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="ticon" style="font-size:14px;">✓</span>
+  <div><div id="ttitle" style="font-weight:700;font-size:13px;"></div><div id="tmsg" style="font-size:11px;color:var(--muted2);margin-top:1px;"></div></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════
+let tenants = JSON.parse(localStorage.getItem('pr4_t') || '[]');
+let payments = JSON.parse(localStorage.getItem('pr4_p') || '[]');
+let hFilter = 'all', curPage = 'dashboard';
+const AVC = ['#c05418','#1a6b45','#9a6e00','#1a456b','#6b1a45','#456b1a','#6b451a','#1a6b6b'];
+const MONTHS_LIST = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function save(){localStorage.setItem('pr4_t',JSON.stringify(tenants));localStorage.setItem('pr4_p',JSON.stringify(payments));}
+function getT(id){return tenants.find(t=>t.id===id);}
+function nowMonth(){const n=new Date();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`;}
+
+// ═══════════════════════════════════════
+//  SAMPLE DATA
+// ═══════════════════════════════════════
+function initSample(){
+  if(tenants.length>0)return;
+  tenants=[
+    {id:1,name:'Gurpreet Singh',unit:'A-101',city:'Amritsar',locality:'Model Town',email:'gurpreet@mail.com',phone:'+91 9814001001',rent:18000,due:5,start:'2024-01-01',property:'Green Valley Apartments',notes:'Long-term reliable tenant'},
+    {id:2,name:'Harmanpreet Kaur',unit:'B-203',city:'Ludhiana',locality:'Civil Lines',email:'harman@mail.com',phone:'+91 9815002002',rent:22000,due:3,start:'2023-06-01',property:'Sunrise Heights',notes:'History of late payments'},
+    {id:3,name:'Rajvir Singh',unit:'C-305',city:'Chandigarh',locality:'Sector 22',email:'rajvir@mail.com',phone:'+91 9816003003',rent:32000,due:10,start:'2024-04-01',property:'SCO Complex',notes:'Commercial tenant'},
+    {id:4,name:'Manpreet Sharma',unit:'A-202',city:'Jalandhar',locality:'Guru Nanak Pura',email:'manpreet@mail.com',phone:'+91 9817004004',rent:14000,due:1,start:'2023-01-01',property:'Satguru Towers',notes:''},
+    {id:5,name:'Simranjit Kaur',unit:'D-104',city:'Patiala',locality:'Rajpura Road',email:'simran@mail.com',phone:'+91 9818005005',rent:11000,due:7,start:'2024-07-01',property:'Royal Residency',notes:'Excellent payment record'},
+    {id:6,name:'Kulwinder Brar',unit:'E-201',city:'Bathinda',locality:'Thermal Colony',email:'kulwinder@mail.com',phone:'+91 9819006006',rent:9000,due:5,start:'2024-09-01',property:'Power City Flats',notes:'New tenant'},
+  ];
+  const months=['2025-07','2025-08','2025-09','2025-10','2025-11','2025-12'];
+  let pid=1;
+  tenants.forEach(t=>{
+    months.forEach((m,mi)=>{
+      const isLate=(t.id===2&&mi%2===0)||(t.id===3&&mi===4);
+      const isPending=mi===5&&(t.id===2||t.id===6);
+      const isOverdue=mi===5&&t.id===3;
+      if(isPending||isOverdue){
+        payments.push({id:pid++,tid:t.id,amount:t.rent,date:null,mode:'',notes:'',status:isOverdue?'overdue':'pending',month:m,anomaly:false});
+      } else {
+        const day=isLate?t.due+7:t.due+Math.floor(Math.random()*2);
+        const amt=t.rent+(Math.random()>.93?1000:0);
+        payments.push({id:pid++,tid:t.id,amount:amt,date:`${m}-${String(Math.min(day,28)).padStart(2,'0')}`,mode:['Bank Transfer (NEFT/RTGS)','UPI (PhonePe/GPay/Paytm)','Cash'][Math.floor(Math.random()*3)],notes:'',status:'paid',month:m,anomaly:amt!==t.rent});
+      }
+    });
+  });
+  save();
+}
+
+// ═══════════════════════════════════════
+//  AI RISK ENGINE (Pure JS — No API)
+// ═══════════════════════════════════════
+function riskOf(t){
+  const paid=payments.filter(p=>p.tid===t.id&&p.status==='paid'&&p.date);
+  const late=paid.filter(p=>{const d=p.date.split('-').map(Number);return d[2]>t.due+3;});
+  const odCnt=payments.filter(p=>p.tid===t.id&&p.status==='overdue').length;
+  if(!paid.length&&odCnt>0)return'High';
+  if(!paid.length)return'Low';
+  const r=late.length/(paid.length+odCnt);
+  if(r>0.35||odCnt>=2)return'High';
+  if(r>0.12||odCnt===1)return'Medium';
+  return'Low';
+}
+function riskScore(t){
+  const paid=payments.filter(p=>p.tid===t.id&&p.status==='paid'&&p.date);
+  const late=paid.filter(p=>{const d=p.date.split('-').map(Number);return d[2]>t.due+3;});
+  const odCnt=payments.filter(p=>p.tid===t.id&&p.status==='overdue').length;
+  const total=paid.length+odCnt;
+  if(!total)return 8;
+  return Math.min(100,Math.round(((late.length+odCnt*1.5)/total)*100));
+}
+function portfolioHealth(){
+  if(!tenants.length)return 100;
+  const tm=nowMonth();
+  const tPay=payments.filter(p=>p.month===tm);
+  const paidCnt=tPay.filter(p=>p.status==='paid').length;
+  const rate=tenants.length?(paidCnt/tenants.length)*100:100;
+  const hrCnt=tenants.filter(t=>riskOf(t)==='High').length;
+  const anomCnt=payments.filter(p=>p.anomaly).length;
+  return Math.max(0,Math.min(100,Math.round(rate-hrCnt*8-anomCnt*3)));
+}
+
+// ═══════════════════════════════════════
+//  RULE-BASED AI CHAT ENGINE
+// ═══════════════════════════════════════
+const RULES=[
+  {p:['risk','late','miss','who will','likely','predict','payment risk','danger'],
+   fn:()=>{
+     const hr=tenants.filter(t=>riskOf(t)==='High');
+     const mr=tenants.filter(t=>riskOf(t)==='Medium');
+     if(!tenants.length)return'No tenants found. Please add tenants first to get risk analysis.';
+     let r='📊 <strong>AI Payment Risk Analysis:</strong><br><br>';
+     if(hr.length)r+=`🔴 <strong>High Risk (${hr.length}):</strong> ${hr.map(t=>`${t.name} (${t.city})`).join(', ')}<br>Reason: history of late or missed payments. Action: request post-dated cheques.<br><br>`;
+     if(mr.length)r+=`🟡 <strong>Medium Risk (${mr.length}):</strong> ${mr.map(t=>`${t.name} (${t.city})`).join(', ')}<br>Reason: occasional delays detected. Action: send reminder 5 days before due date.<br><br>`;
+     if(!hr.length&&!mr.length)r+='🟢 All tenants are <strong>Low Risk</strong>. Payment history looks good!<br><br>';
+     r+='<strong>Tip:</strong> Send WhatsApp reminders to high-risk tenants 5 days early.';
+     return r;
+   }},
+  {p:['overdue','not paid','defaulter','unpaid','outstanding','who hasn'],
+   fn:()=>{
+     const tm=nowMonth();
+     const od=payments.filter(p=>p.month===tm&&p.status==='overdue');
+     const pe=payments.filter(p=>p.month===tm&&p.status==='pending');
+     let r=`⏰ <strong>Current Month (${tm}) Status:</strong><br><br>`;
+     if(od.length){r+=`🔴 <strong>Overdue (${od.length}):</strong><br>`;od.forEach(p=>{const t=getT(p.tid);r+=`• ${t?.name} (${t?.city}) — ₹${p.amount.toLocaleString('en-IN')}<br>`;});r+='<br>';}
+     if(pe.length){r+=`🟡 <strong>Pending (${pe.length}):</strong><br>`;pe.forEach(p=>{const t=getT(p.tid);r+=`• ${t?.name} (${t?.city}) — ₹${p.amount.toLocaleString('en-IN')}<br>`;});}
+     if(!od.length&&!pe.length)r+='✅ All tenants have paid for this month!';
+     return r;
+   }},
+  {p:['collect','income','revenue','total','earning','how much','summary','report'],
+   fn:()=>{
+     const tm=nowMonth();
+     const tPay=payments.filter(p=>p.month===tm);
+     const collected=tPay.filter(p=>p.status==='paid').reduce((s,p)=>s+p.amount,0);
+     const pending=tenants.filter(t=>!tPay.some(p=>p.tid===t.id&&p.status==='paid')).reduce((s,t)=>s+t.rent,0);
+     const total=tenants.reduce((s,t)=>s+t.rent,0);
+     const rate=total?Math.round((collected/total)*100):0;
+     return`💰 <strong>Portfolio Summary — ${tm}:</strong><br><br>
+       • Total Expected: ₹${total.toLocaleString('en-IN')}<br>
+       • Collected: ₹${collected.toLocaleString('en-IN')}<br>
+       • Pending/Overdue: ₹${pending.toLocaleString('en-IN')}<br>
+       • Collection Rate: <strong>${rate}%</strong><br>
+       • Health Score: <strong>${portfolioHealth()}/100</strong><br><br>
+       ${rate>=80?'✅ Excellent performance this month!':rate>=50?'⚠ Moderate — follow up on pending dues.':'🔴 Low collection — immediate follow-up needed.'}`;
+   }},
+  {p:['anomal','unusual','strange','irregular','suspicious','different amount'],
+   fn:()=>{
+     const a=payments.filter(p=>p.anomaly);
+     if(!a.length)return'✅ No anomalies detected. All payment amounts match standard rent values.';
+     let r=`⚠ <strong>Anomalies Detected (${a.length}):</strong><br><br>`;
+     a.forEach(p=>{const t=getT(p.tid);if(t)r+=`• <strong>${t.name}</strong> (${t.city}) paid ₹${p.amount.toLocaleString('en-IN')} in ${p.month} — standard: ₹${t.rent.toLocaleString('en-IN')}<br>`;});
+     r+='<br>🔍 Investigate: partial payment, advance rent, or data entry error.';
+     return r;
+   }},
+  {p:['market','rate','amritsar','ludhiana','chandigarh','jalandhar','patiala','bathinda','mohali','price','rent range'],
+   fn:()=>`🏙️ <strong>Punjab Rental Market Rates (2025):</strong><br><br>
+     • <strong>Chandigarh</strong> (Tricity): 1BHK ₹12–18k | 2BHK ₹20–32k | 3BHK ₹30–50k<br>
+     • <strong>Ludhiana</strong>: 1BHK ₹8–12k | 2BHK ₹15–22k | 3BHK ₹22–35k<br>
+     • <strong>Amritsar</strong>: 1BHK ₹7–10k | 2BHK ₹12–18k | 3BHK ₹20–30k<br>
+     • <strong>Jalandhar</strong>: 1BHK ₹6–9k | 2BHK ₹10–16k | 3BHK ₹18–26k<br>
+     • <strong>Patiala</strong>: 1BHK ₹5–8k | 2BHK ₹9–14k | 3BHK ₹15–22k<br>
+     • <strong>Bathinda</strong>: 1BHK ₹4–7k | 2BHK ₹8–12k | 3BHK ₹12–18k<br><br>
+     📈 Punjab saw 8–12% rental appreciation in 2025. Chandigarh leads growth.`},
+  {p:['legal','law','act','rent act','evict','notice','agreement','rights','punjab rent','register'],
+   fn:()=>`⚖️ <strong>Punjab Rent Act — Key Points:</strong><br><br>
+     • <strong>Punjab Rent Restriction Act 1949</strong> governs all residential tenancies<br>
+     • Landlord must issue <strong>rent receipts</strong> for all cash payments<br>
+     • Minimum <strong>15-day written notice</strong> required before eviction<br>
+     • Rent increase must be mentioned in a registered agreement<br>
+     • Get agreements <strong>registered</strong> via Punjab e-Registration portal<br>
+     • For repeated late payments: send legal notice via registered post<br>
+     • Security deposit: typically 2–3 months rent (not regulated by law)<br><br>
+     ⚠ Always consult a local advocate for specific legal action in Punjab.`},
+  {p:['remind','message','whatsapp','sms','notify','contact','send','draft'],
+   fn:()=>{
+     const tm=nowMonth();
+     const unpaid=tenants.filter(t=>!payments.some(p=>p.tid===t.id&&p.month===tm&&p.status==='paid'));
+     let r=`📨 <strong>Reminder Template:</strong><br><br>`;
+     r+=`<em>Punjabi: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ [ਨਾਮ] ਜੀ, ਕਿਰਪਾ ਕਰਕੇ ਇਸ ਮਹੀਨੇ ਦਾ ਕਿਰਾਇਆ ₹[ਰਕਮ] ਜਮ੍ਹਾ ਕਰੋ। ਧੰਨਵਾਦ।"</em><br><br>`;
+     r+=`<strong>English:</strong> "Dear [Name], your rent of ₹[Amount] for ${tm} is due. Please pay via UPI/Bank Transfer. Thank you."<br><br>`;
+     if(unpaid.length){r+=`📋 <strong>Send to (${unpaid.length}):</strong><br>`;unpaid.forEach(t=>{r+=`• ${t.name} — 📞 ${t.phone} — ₹${t.rent.toLocaleString('en-IN')}<br>`;});}
+     else r+='✅ All tenants paid this month — no reminders needed!';
+     return r;
+   }},
+  {p:['health','score','performance','rating','portfolio','grade','how is my'],
+   fn:()=>{
+     const s=portfolioHealth();
+     const grade=s>=90?'A+':s>=80?'A':s>=70?'B':s>=60?'C':'D';
+     const em=s>=80?'🟢':s>=60?'🟡':'🔴';
+     const hr=tenants.filter(t=>riskOf(t)==='High');
+     return`${em} <strong>Portfolio Health Score: ${s}/100 (Grade: ${grade})</strong><br><br>
+       Factors analysed:<br>
+       • Collection rate this month<br>
+       • High-risk tenants: <strong>${hr.length}</strong><br>
+       • Payment anomalies: <strong>${payments.filter(p=>p.anomaly).length}</strong><br><br>
+       ${s>=80?'✅ Portfolio is in excellent shape!':s>=60?'⚠ Needs attention — follow up on pending dues and high-risk tenants.':'🔴 Low health score — contact overdue tenants, consider legal notice for repeat defaulters.'}`;
+   }},
+  {p:['how many tenant','list tenant','show tenant','all tenant','count','total tenant'],
+   fn:()=>{
+     if(!tenants.length)return'No tenants added yet. Click "+ Add Tenant" to get started.';
+     const cities={};tenants.forEach(t=>{cities[t.city]=(cities[t.city]||0)+1;});
+     let r=`👥 <strong>Total Tenants: ${tenants.length}</strong><br><br><strong>By City:</strong><br>`;
+     Object.entries(cities).forEach(([c,n])=>{r+=`• ${c}: ${n} tenant${n>1?'s':''}<br>`;});
+     r+=`<br><strong>Total Monthly Rent:</strong> ₹${tenants.reduce((s,t)=>s+t.rent,0).toLocaleString('en-IN')}`;
+     return r;
+   }},
+  {p:['tip','advice','improve','suggest','recommend','better','help','what should','how to','action'],
+   fn:()=>{
+     const s=portfolioHealth();
+     const hr=tenants.filter(t=>riskOf(t)==='High');
+     const tm=nowMonth();
+     const unpaid=tenants.filter(t=>!payments.some(p=>p.tid===t.id&&p.month===tm&&p.status==='paid'));
+     let tips=['💡 <strong>AI Recommendations for Your Portfolio:</strong><br>'];
+     if(hr.length)tips.push(`🔴 Request post-dated cheques from: ${hr.map(t=>t.name).join(', ')}`);
+     if(unpaid.length)tips.push(`📨 Send WhatsApp reminders to ${unpaid.length} unpaid tenant(s) today`);
+     if(s<80)tips.push('🏦 Set up NACH auto-debit — widely supported in Punjab banks');
+     tips.push('📄 Register all rent agreements via Punjab e-Registration portal');
+     tips.push('📅 Standardise all due dates to the 1st of month for simpler tracking');
+     tips.push('💰 Review rents for 2+ year tenants — market rose 8–12% in 2025');
+     return tips.join('<br>• ');
+   }},
+];
+
+const FALLBACKS=[
+  'I can help with: risk analysis, overdue payments, collection summary, market rates, legal tips, reminders, portfolio health score, and improvement tips. What would you like to know?',
+  'Try asking: "Who is at risk of late payment?", "Show overdue tenants", "Punjab market rates", "Give improvement tips", or "What is my collection rate?"',
+  'I analyse your tenant data and payment history to provide instant insights. No internet required — everything runs locally in your browser.',
+];
+let fbIdx=0;
+
+function processQuery(inp){
+  const q=inp.toLowerCase().trim();
+  if(!q)return null;
+  for(const rule of RULES){if(rule.p.some(p=>q.includes(p)))return rule.fn();}
+  // Tenant name search
+  for(const t of tenants){
+    if(q.includes(t.name.toLowerCase().split(' ')[0])){
+      const hist=payments.filter(p=>p.tid===t.id).sort((a,b)=>(b.month||'').localeCompare(a.month||'')).slice(0,4);
+      const risk=riskOf(t),sc=riskScore(t);
+      return`👤 <strong>${t.name}</strong> — ${t.city} (${t.unit})<br><br>
+        • Rent: ₹${t.rent.toLocaleString('en-IN')}/mo | Due: Day ${t.due}<br>
+        • AI Risk: <strong>${risk}</strong> (score: ${sc}/100)<br>
+        • Phone: ${t.phone||'—'}<br>
+        • Recent: ${hist.map(p=>`${p.month}→${p.status}`).join(', ')||'No history'}<br>
+        ${risk==='High'?'<br>⚠ Request advance payment or post-dated cheque.':risk==='Medium'?'<br>🟡 Send reminder 5 days before due date.':'<br>✅ Good payment history. Low concern.'}`;
+    }
+  }
+  return FALLBACKS[fbIdx++%FALLBACKS.length];
+}
+
+// ═══════════════════════════════════════
+//  CHAT UI
+// ═══════════════════════════════════════
+const QUICK=[
+  {l:'Risk Analysis',q:'Who is at risk of late payment?'},
+  {l:'Overdue',q:'Show all overdue and unpaid tenants'},
+  {l:'Collection',q:'What is my collection summary?'},
+  {l:'Market Rates',q:'Punjab market rates 2025'},
+  {l:'Health Score',q:'What is my portfolio health score?'},
+  {l:'Tips',q:'Give me improvement tips for my portfolio'},
+  {l:'Reminder',q:'Draft a reminder message for overdue tenants'},
+  {l:'Legal',q:'Punjab Rent Act legal advice'},
+];
+
+let chatReady=false;
+
+function initChat(){
+  if(chatReady)return;
+  chatReady=true;
+  document.getElementById('qchips').innerHTML=QUICK.map(q=>`<button class="chip" onclick="setP('${q.q}')">${q.l}</button>`).join('');
+  addAIMsg(`ਸਤ ਸ੍ਰੀ ਅਕਾਲ! 🙏 I am your Punjab Rental AI Assistant.<br><br>
+    I use an intelligent rule-based engine to analyse your tenant data and give instant insights on:<br>
+    • Payment risk prediction &amp; tenant scoring<br>
+    • Overdue &amp; pending collections<br>
+    • Portfolio health scoring (0–100)<br>
+    • Punjab city market rates &amp; legal tips<br>
+    • Anomaly detection in payments<br><br>
+    Ask me anything, or tap a quick prompt above!`);
+  updateHealthDisplay();
+}
+
+function updateHealthDisplay(){
+  const s=portfolioHealth();
+  const col=s>=80?'#1a6b45':s>=60?'#9a6e00':'#b83220';
+  const grade=s>=90?'A+':s>=80?'A':s>=70?'B':s>=60?'C':'D';
+  const lbl=s>=80?'Excellent':s>=60?'Moderate':'Needs Attention';
+  document.getElementById('health-display').innerHTML=`
+    <div style="font-size:52px;font-weight:800;color:${col};letter-spacing:-2px;">${s}</div>
+    <div style="font-size:11px;color:var(--muted2);margin-bottom:10px;">out of 100</div>
+    <div class="bdg" style="background:${col}18;color:${col};border:1px solid ${col}30;font-size:12px;padding:4px 14px;">${grade} — ${lbl}</div>
+    <div style="margin-top:12px;height:7px;background:var(--s3);border-radius:4px;overflow:hidden;">
+      <div style="width:${s}%;height:100%;background:${col};border-radius:4px;transition:width .6s;"></div>
+    </div>`;
+}
+
+function setP(t){document.getElementById('chatinp').value=t;sendChat();}
+
+function addAIMsg(html){
+  const el=document.getElementById('chatmsgs');
+  const d=document.createElement('div');
+  d.className='msg-ai pop';d.innerHTML=html;
+  el.appendChild(d);el.scrollTop=el.scrollHeight;
+}
+function addUserMsg(txt){
+  const el=document.getElementById('chatmsgs');
+  const d=document.createElement('div');
+  d.className='msg-u';d.textContent=txt;
+  el.appendChild(d);el.scrollTop=el.scrollHeight;
+}
+function addTyping(){
+  const el=document.getElementById('chatmsgs');
+  const d=document.createElement('div');
+  d.className='msg-ai';d.id='typing-ind';
+  d.innerHTML='<span class="typing-dots"><span></span><span></span><span></span></span>';
+  el.appendChild(d);el.scrollTop=el.scrollHeight;
+  return d;
+}
+
+function sendChat(){
+  const inp=document.getElementById('chatinp');
+  const msg=inp.value.trim();if(!msg)return;
+  inp.value='';
+  addUserMsg(msg);
+  const typing=addTyping();
+  setTimeout(()=>{
+    typing.remove();
+    addAIMsg(processQuery(msg));
+  },500+Math.random()*400);
+}
+
+// ═══════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════
+const PTITLES={dashboard:'Dashboard',tenants:'Tenant Management',payments:'Record Payment',history:'Payment History',aichat:'AI Assistant',insights:'AI Insights',reports:'Reports',alerts:'Alerts'};
+
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>{
+    const t=n.textContent.toLowerCase();
+    if((page==='aichat'&&t.includes('ai'))||(page!=='aichat'&&t.includes(page.substring(0,4))))n.classList.add('active');
+  });
+  document.getElementById('ptitle').textContent=PTITLES[page]||page;
+  curPage=page;
+  ({dashboard:renderDash,tenants:renderT,payments:renderPayPage,history:renderH,aichat:initChat,insights:renderInsights,alerts:renderAlerts})[page]?.();
+}
+
+// ═══════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════
+function renderDash(){
+  const now=new Date();const tm=nowMonth();
+  const tPay=payments.filter(p=>p.month===tm);
+  const collected=tPay.filter(p=>p.status==='paid').reduce((s,p)=>s+p.amount,0);
+  const unpaid=tenants.filter(t=>!tPay.some(p=>p.tid===t.id&&p.status==='paid'));
+  const pending=unpaid.reduce((s,t)=>s+t.rent,0);
+  const paidCnt=tPay.filter(p=>p.status==='paid').length;
+  const odCnt=tPay.filter(p=>p.status==='overdue').length;
+  const peCnt=tPay.filter(p=>p.status==='pending').length;
+  const rate=tenants.length?Math.round((paidCnt/tenants.length)*100):0;
+
+  document.getElementById('sv1').textContent='₹'+collected.toLocaleString('en-IN');
+  document.getElementById('sv2').textContent='₹'+pending.toLocaleString('en-IN');
+  document.getElementById('ss2').textContent=unpaid.length+' tenant(s)';
+  document.getElementById('sv3').textContent=tenants.length;
+  document.getElementById('ss3').textContent=paidCnt+' paid this month';
+  document.getElementById('sv4').textContent=rate+'%';
+  document.getElementById('ss4').textContent=paidCnt+'/'+tenants.length+' collected';
+  document.getElementById('ob').textContent=odCnt;
+
+  const circ=213.6,tot=tenants.length||1;
+  document.getElementById('dc').textContent=tenants.length;
+  ['lp','lq','lr'].forEach((id,i)=>document.getElementById(id).textContent=[paidCnt,peCnt,odCnt][i]);
+  document.getElementById('dp').style.strokeDashoffset=circ*(1-paidCnt/tot);
+  document.getElementById('dq').style.strokeDashoffset=circ*(1-peCnt/tot);
+  document.getElementById('dr').style.strokeDashoffset=circ*(1-odCnt/tot);
+
+  const months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleString('default',{month:'short'})});}
+  const maxR=Math.max(...months.map(m=>payments.filter(p=>p.month===m.key&&p.status==='paid').reduce((s,p)=>s+p.amount,0)),1);
+  document.getElementById('rchart').innerHTML=months.map(m=>{
+    const rev=payments.filter(p=>p.month===m.key&&p.status==='paid').reduce((s,p)=>s+p.amount,0);
+    const h=Math.max(5,Math.round((rev/maxR)*90));
+    return`<div class="bw"><div class="bv">₹${(rev/1000).toFixed(0)}k</div><div class="bar" style="height:${h}px;background:${m.key===tm?'var(--accent)':'var(--s3)'};" title="₹${rev.toLocaleString('en-IN')}"></div><div class="bl">${m.label}</div></div>`;
+  }).join('');
+
+  const rec=[...payments].filter(p=>p.status==='paid'&&p.date).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  document.getElementById('rtbody').innerHTML=rec.length?rec.map(p=>{
+    const t=getT(p.tid);const c=AVC[p.tid%AVC.length];
+    return`<tr class="tr"><td><div class="tc"><div class="av" style="background:${c}16;color:${c}">${t?.name.charAt(0)||'?'}</div><span class="tn">${t?.name||'—'}</span></div></td><td><span class="city-bdg">${t?.city||''}</span></td><td style="font-family:'JetBrains Mono',monospace;font-weight:600;">₹${p.amount.toLocaleString('en-IN')}</td><td style="color:var(--muted2);font-size:11px;">${p.date}</td><td><span class="bdg paid">Paid</span></td></tr>`;
+  }).join(''):'<tr><td colspan="5" style="text-align:center;color:var(--muted2);padding:20px;">No payments yet</td></tr>';
+
+  renderDAlertsPanel();
+}
+
+function renderDAlertsPanel(){
+  const alerts=genAlerts();
+  document.getElementById('dalerts').innerHTML=alerts.slice(0,4).map(a=>`<div style="display:flex;gap:9px;padding:9px 0;border-bottom:1px solid rgba(240,168,64,.1);">
+    <span style="font-size:14px;flex-shrink:0;">${a.icon}</span>
+    <div><div style="font-size:11px;line-height:1.6;color:rgba(255,255,255,.78);">${a.text}</div><div style="font-size:9px;color:rgba(255,255,255,.3);margin-top:1px;">${a.time}</div></div>
+  </div>`).join('')||'<div style="font-size:11px;color:rgba(255,255,255,.35);text-align:center;padding:16px 0;">✅ All payments on track!</div>';
+}
+
+function genAlerts(){
+  const now=new Date();const tm=nowMonth();const alerts=[];
+  tenants.forEach(t=>{
+    const paid=payments.some(p=>p.tid===t.id&&p.month===tm&&p.status==='paid');
+    if(!paid){
+      const due=new Date(now.getFullYear(),now.getMonth(),t.due);
+      const days=Math.ceil((due-now)/86400000);
+      if(days<0)alerts.push({icon:'🔴',text:`<strong>${t.name}</strong> (${t.city}) — ${Math.abs(days)}d overdue. ₹${t.rent.toLocaleString('en-IN')}`,time:'Overdue'});
+      else if(days<=3)alerts.push({icon:'🟡',text:`<strong>${t.name}</strong> (${t.city}) due in ${days}d. ₹${t.rent.toLocaleString('en-IN')}`,time:`Due Day ${t.due}`});
+      if(riskOf(t)==='High')alerts.push({icon:'🤖',text:`AI: high risk tenant — <strong>${t.name}</strong> (${t.city})`,time:'AI Alert'});
+    }
+  });
+  return alerts;
+}
+
+// ═══════════════════════════════════════
+//  TENANTS
+// ═══════════════════════════════════════
+function renderT(){
+  const q=(document.getElementById('tsrc')?.value||'').toLowerCase();
+  const cf=document.getElementById('cf')?.value||'';
+  const tm=nowMonth();
+  const list=tenants.filter(t=>{
+    const ms=t.name.toLowerCase().includes(q)||t.unit.toLowerCase().includes(q)||(t.email||'').toLowerCase().includes(q)||(t.city||'').toLowerCase().includes(q);
+    return ms&&(!cf||(t.city||'')===cf);
+  });
+  document.getElementById('tbdy').innerHTML=list.length?list.map(t=>{
+    const risk=riskOf(t),sc=riskScore(t);
+    const rc=risk==='High'?'var(--red)':risk==='Medium'?'var(--gold)':'var(--a2)';
+    const c=AVC[t.id%AVC.length];
+    const status=payments.find(p=>p.tid===t.id&&p.month===tm)?.status||'pending';
+    return`<tr class="tr">
+      <td><div class="tc"><div class="av" style="background:${c}16;color:${c}">${t.name.charAt(0)}</div><div><div class="tn">${t.name}</div><div class="te">${t.email||'—'}</div></div></div></td>
+      <td><span class="city-bdg">${t.city}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;">${t.unit}</td>
+      <td style="font-weight:700;font-family:'JetBrains Mono',monospace;">₹${t.rent.toLocaleString('en-IN')}</td>
+      <td style="color:var(--muted2);">Day ${t.due}</td>
+      <td><span class="bdg ${status}">${status}</span></td>
+      <td><span class="rb"><span class="rf" style="width:${sc}%;background:${rc};"></span></span><span class="bdg ${risk.toLowerCase()}">${risk}</span></td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn bg2 bsm" onclick="viewTenant(${t.id})">👁</button>
+        <button class="btn bg2 bsm" onclick="editTenant(${t.id})">✏</button>
+        <button class="btn bdanger bsm" onclick="delTenant(${t.id})">🗑</button>
+      </div></td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="8"><div class="empty"><div class="empty-i">👤</div><div style="font-size:12px;">No tenants found</div></div></td></tr>';
+}
+
+function viewTenant(id){
+  const t=getT(id);if(!t)return;
+  const hist=payments.filter(p=>p.tid===id).sort((a,b)=>(b.month||'').localeCompare(a.month||''));
+  const risk=riskOf(t);const c=AVC[t.id%AVC.length];
+  document.getElementById('vc').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div class="av" style="width:48px;height:48px;font-size:18px;background:${c}16;color:${c}">${t.name.charAt(0)}</div>
+      <div><div style="font-size:17px;font-weight:800;">${t.name}</div><div style="font-size:11px;color:var(--muted2);">${t.unit} · ${t.property||'—'} · <span class="city-bdg">${t.city}</span></div></div>
+      <span class="bdg ${risk.toLowerCase()}" style="margin-left:auto;">Risk: ${risk}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px;font-size:12px;">
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:11px;">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted2);">Monthly Rent</span><strong style="color:var(--accent);">₹${t.rent.toLocaleString('en-IN')}</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted2);">Due Date</span><span>Day ${t.due}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--muted2);">Locality</span><span>${t.locality||'—'}</span></div>
+      </div>
+      <div style="background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:11px;">
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted2);">Phone</span><span>${t.phone||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span style="color:var(--muted2);">Lease Start</span><span>${t.start||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;"><span style="color:var(--muted2);">Notes</span><span style="font-size:11px;">${t.notes||'—'}</span></div>
+      </div>
+    </div>
+    <div style="font-weight:700;font-size:12px;margin-bottom:8px;">Payment History</div>
+    <table><thead><tr><th>Month</th><th>Amount</th><th>Date</th><th>Mode</th><th>Status</th></tr></thead>
+    <tbody>${hist.slice(0,6).map(p=>`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:11px;">${p.month}</td><td style="font-family:'JetBrains Mono',monospace;font-weight:600;">₹${p.amount.toLocaleString('en-IN')}</td><td style="color:var(--muted2);font-size:11px;">${p.date||'—'}</td><td style="font-size:10px;color:var(--muted2);">${p.mode||'—'}</td><td><span class="bdg ${p.status}">${p.status}</span></td></tr>`).join('')}</tbody></table>`;
+  openM('vm');
+}
+
+function editTenant(id){
+  const t=getT(id);if(!t)return;
+  document.getElementById('mtitle').textContent='Edit Tenant';
+  document.getElementById('etid').value=id;
+  ['tn','tu','tci','tl','tem','tph','tr','td2','ts','tpr','tno'].forEach(fid=>{
+    const map={tn:'name',tu:'unit',tci:'city',tl:'locality',tem:'email',tph:'phone',tr:'rent',td2:'due',ts:'start',tpr:'property',tno:'notes'};
+    document.getElementById(fid).value=t[map[fid]]||'';
+  });
+  openM('atm');
+}
+
+function delTenant(id){
+  if(!confirm('Delete this tenant and all their records?'))return;
+  tenants=tenants.filter(t=>t.id!==id);
+  payments=payments.filter(p=>p.tid!==id);
+  save();renderT();showToast('Tenant deleted','','te2');
+}
+
+function saveTenant(){
+  const v=id=>document.getElementById(id).value;
+  const name=v('tn').trim(),unit=v('tu').trim(),city=v('tci'),locality=v('tl').trim(),
+        email=v('tem').trim(),phone=v('tph').trim(),rent=parseInt(v('tr')),
+        due=parseInt(v('td2')),start=v('ts'),property=v('tpr').trim(),notes=v('tno').trim();
+  const editId=v('etid');
+  if(!name||!unit||!rent||!due){showToast('Missing fields','Fill required fields (*)','te2');return;}
+  if(editId){const t=getT(parseInt(editId));if(t)Object.assign(t,{name,unit,city,locality,email,phone,rent,due,start,property,notes});}
+  else{
+    const id=Date.now();
+    tenants.push({id,name,unit,city,locality,email,phone,rent,due,start,property,notes});
+    payments.push({id:id+1,tid:id,amount:rent,date:null,mode:'',notes:'',status:'pending',month:nowMonth(),anomaly:false});
+  }
+  save();closeM('atm');showToast('Tenant saved!',name+' · '+city,'ts');
+  resetForm();
+  if(curPage==='tenants')renderT();
+  if(curPage==='dashboard')renderDash();
+  if(curPage==='payments')renderPayPage();
+}
+
+function resetForm(){
+  ['tn','tu','tl','tem','tph','tr','td2','ts','tpr','tno'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('etid').value='';
+  document.getElementById('mtitle').textContent='Add New Tenant';
+}
+
+// ═══════════════════════════════════════
+//  PAYMENTS — FULLY WORKING
+// ═══════════════════════════════════════
+function renderPayPage(){
+  const sel=document.getElementById('pt');
+  sel.innerHTML='<option value="">Choose tenant...</option>'+tenants.map(t=>`<option value="${t.id}">${t.name} — ${t.city} (${t.unit})</option>`).join('');
+  const now=new Date();const tm=nowMonth();
+  document.getElementById('pd').value=now.toISOString().split('T')[0];
+  document.getElementById('pbm').value=tm;
+  document.getElementById('pwarn').textContent='';
+
+  document.getElementById('cstbdy').innerHTML=tenants.map(t=>{
+    const pay=payments.find(p=>p.tid===t.id&&p.month===tm);
+    const status=pay?.status||'pending';
+    const due=new Date(now.getFullYear(),now.getMonth(),t.due);
+    const days=Math.ceil((due-now)/86400000);
+    const dstr=status==='paid'?'✓ Done':days<0?`${Math.abs(days)}d late`:`${days}d left`;
+    const dc=days<0?'var(--red)':days<=3?'var(--gold)':'var(--a2)';
+    const risk=riskOf(t);
+    const c=AVC[t.id%AVC.length];
+    return`<tr class="tr">
+      <td><div class="tc"><div class="av" style="background:${c}16;color:${c}">${t.name.charAt(0)}</div><div><div class="tn">${t.name}</div><div class="te">${t.phone||''}</div></div></div></td>
+      <td><span class="city-bdg">${t.city}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:600;">₹${t.rent.toLocaleString('en-IN')}</td>
+      <td style="color:var(--muted2);">Day ${t.due}</td>
+      <td><span class="bdg ${risk.toLowerCase()}">${risk}</span></td>
+      <td><span class="bdg ${status}">${status}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${status!=='paid'?dc:'var(--a2)'};">${dstr}</td>
+      <td>${status!=='paid'
+        ?`<button class="btn bgreen bsm" onclick="quickPay(${t.id})">Pay Now</button>`
+        :`<button class="btn bdanger bsm" onclick="undoPay(${t.id},'${tm}')">Undo</button>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+function autofillRent(){
+  const id=parseInt(document.getElementById('pt').value);
+  const t=getT(id);if(!t)return;
+  document.getElementById('pa').value=t.rent;
+  const bm=document.getElementById('pbm').value;
+  const already=payments.find(p=>p.tid===t.id&&p.month===bm&&p.status==='paid');
+  document.getElementById('pwarn').textContent=already?`⚠ ${t.name} already has a paid record for ${bm}. This will update it.`:'';
+}
+
+function recordPayment(){
+  const tid=parseInt(document.getElementById('pt').value);
+  const amount=parseFloat(document.getElementById('pa').value);
+  const date=document.getElementById('pd').value;
+  const mode=document.getElementById('pm').value;
+  const bm=document.getElementById('pbm').value;
+  const notes=document.getElementById('pn').value.trim();
+  if(!tid){showToast('Select tenant','Choose a tenant first','te2');return;}
+  if(!amount||amount<=0){showToast('Invalid amount','Enter a valid amount','te2');return;}
+  if(!date){showToast('Select date','Enter payment date','te2');return;}
+  if(!bm){showToast('Select month','Enter billing month','te2');return;}
+  const t=getT(tid);if(!t)return;
+  const anomaly=Math.abs(amount-t.rent)>t.rent*0.1;
+  const existing=payments.find(p=>p.tid===tid&&p.month===bm);
+  if(existing)Object.assign(existing,{amount,date,mode,notes,status:'paid',anomaly});
+  else payments.push({id:Date.now(),tid,amount,date,mode,notes,status:'paid',month:bm,anomaly});
+  save();
+  showToast('✓ Payment recorded!','₹'+amount.toLocaleString('en-IN')+' from '+t.name,'ts');
+  if(anomaly)setTimeout(()=>showToast('⚠ Anomaly Detected','Amount differs from standard rent','ti'),1800);
+  document.getElementById('pt').value='';
+  document.getElementById('pa').value='';
+  document.getElementById('pn').value='';
+  document.getElementById('pwarn').textContent='';
+  renderPayPage();
+}
+
+function quickPay(id){
+  const t=getT(id);if(!t)return;
+  document.getElementById('pt').value=id;
+  document.getElementById('pa').value=t.rent;
+  document.getElementById('pd').value=new Date().toISOString().split('T')[0];
+  document.getElementById('pbm').value=nowMonth();
+  document.getElementById('pwarn').textContent='';
+  window.scrollTo({top:0,behavior:'smooth'});
+  showToast('Tenant selected','Fill details and click Record Payment','ti');
+}
+
+function undoPay(tid,month){
+  if(!confirm('Undo this payment? It will revert to pending.'))return;
+  const rec=payments.find(p=>p.tid===tid&&p.month===month&&p.status==='paid');
+  if(rec){rec.status='pending';rec.date=null;}
+  save();renderPayPage();showToast('Payment undone','Reset to pending','ti');
+}
+
+// ═══════════════════════════════════════
+//  HISTORY
+// ═══════════════════════════════════════
+function setHF(f,el){hFilter=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderH();}
+
+function renderH(){
+  const q=(document.getElementById('hsrc')?.value||'').toLowerCase();
+  let list=[...payments];
+  if(hFilter!=='all')list=list.filter(p=>p.status===hFilter);
+  if(q)list=list.filter(p=>{const t=getT(p.tid);return t&&(t.name.toLowerCase().includes(q)||t.city.toLowerCase().includes(q));});
+  list.sort((a,b)=>(b.month||'').localeCompare(a.month||''));
+  document.getElementById('hbdy').innerHTML=list.length?list.map(p=>{
+    const t=getT(p.tid);const c=AVC[(p.tid||0)%AVC.length];
+    return`<tr class="tr">
+      <td><div class="tc"><div class="av" style="width:24px;height:24px;font-size:10px;background:${c}16;color:${c}">${t?.name.charAt(0)||'?'}</div>${t?.name||'Unknown'}</div></td>
+      <td><span class="city-bdg">${t?.city||'—'}</span></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:600;">₹${p.amount.toLocaleString('en-IN')}</td>
+      <td style="color:var(--muted2);font-size:11px;">${p.date||'—'}</td>
+      <td style="font-size:10px;color:var(--muted2);">${p.mode||'—'}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px;">${p.month}</td>
+      <td><span class="bdg ${p.status}">${p.status}</span></td>
+      <td>${p.anomaly?'<span style="color:var(--red);font-weight:700;">⚠ Yes</span>':'—'}</td>
+      <td>${p.status==='paid'
+        ?`<button class="btn bdanger bsm" onclick="delPay(${p.id})">Delete</button>`
+        :`<button class="btn bgreen bsm" onclick="markPaid(${p.id})">Mark Paid</button>`}</td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9"><div class="empty"><div class="empty-i">🗓</div><div style="font-size:12px;">No records found</div></div></td></tr>';
+}
+
+function delPay(id){if(!confirm('Delete this payment record?'))return;payments=payments.filter(p=>p.id!==id);save();renderH();showToast('Deleted','','te2');}
+function markPaid(id){const p=payments.find(pp=>pp.id===id);if(!p)return;p.status='paid';p.date=new Date().toISOString().split('T')[0];p.mode='Cash';save();renderH();showToast('Marked as paid','','ts');}
+
+// ═══════════════════════════════════════
+//  AI INSIGHTS
+// ═══════════════════════════════════════
+function renderInsights(){
+  const now=new Date();const tm=nowMonth();
+  document.getElementById('riskc').innerHTML=tenants.map(t=>{
+    const risk=riskOf(t),sc=riskScore(t);
+    const rc=risk==='High'?'var(--red)':risk==='Medium'?'var(--gold)':'var(--a2)';
+    return`<div style="display:flex;align-items:center;gap:7px;margin-bottom:11px;">
+      <div style="flex:1;font-size:11px;font-weight:600;">${t.name}<div style="font-size:9px;color:var(--muted2);font-weight:400;">${t.city}</div></div>
+      <div style="flex:2;"><div style="height:5px;background:var(--s3);border-radius:3px;overflow:hidden;"><div style="width:${sc}%;height:100%;background:${rc};border-radius:3px;"></div></div></div>
+      <span class="bdg ${risk.toLowerCase()}" style="flex-shrink:0;">${risk}</span>
+    </div>`;
+  }).join('')||'<div style="color:var(--muted2);font-size:11px;">No tenants</div>';
+
+  const months=[];
+  for(let i=4;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,label:d.toLocaleString('default',{month:'short'})});}
+  document.getElementById('trendc').innerHTML=months.map(m=>{
+    const paid=payments.filter(p=>p.month===m.key&&p.status==='paid').length;
+    const pct=tenants.length?Math.round((paid/tenants.length)*100):0;
+    return`<div style="display:flex;align-items:center;gap:7px;margin-bottom:9px;">
+      <div style="font-size:9px;color:var(--muted2);font-family:'JetBrains Mono',monospace;width:22px;">${m.label}</div>
+      <div style="flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${pct>=80?'var(--a2)':pct>=50?'var(--gold)':'var(--red)'};border-radius:3px;"></div></div>
+      <div style="font-size:9px;font-family:'JetBrains Mono',monospace;width:30px;text-align:right;">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  const anoms=payments.filter(p=>p.anomaly);
+  document.getElementById('anomc').innerHTML=anoms.length?anoms.map(p=>{
+    const t=getT(p.tid);
+    return`<div style="background:var(--redl);border:1px solid rgba(184,50,32,.13);border-radius:8px;padding:9px;margin-bottom:7px;">
+      <div style="font-size:11px;font-weight:700;color:var(--red);">⚠ ${t?.name||'Unknown'}</div>
+      <div style="font-size:10px;color:var(--muted2);">${t?.city} · ₹${p.amount.toLocaleString('en-IN')} on ${p.date||'—'} (expected ₹${t?.rent.toLocaleString('en-IN')||'—'})</div>
+    </div>`;
+  }).join(''):'<div style="color:var(--muted2);font-size:11px;text-align:center;padding:16px 0;">✅ No anomalies detected</div>';
+
+  renderRecs();
+}
+
+function renderRecs(){
+  const tm=nowMonth();
+  const tPay=payments.filter(p=>p.month===tm);
+  const paidCnt=tPay.filter(p=>p.status==='paid').length;
+  const rate=tenants.length?Math.round((paidCnt/tenants.length)*100):0;
+  const hrTen=tenants.filter(t=>riskOf(t)==='High');
+  const unpaid=tenants.filter(t=>!tPay.some(p=>p.tid===t.id&&p.status==='paid'));
+  const health=portfolioHealth();
+  const recs=[
+    hrTen.length?{tag:'Risk Alert',txt:`${hrTen.map(t=>t.name+' ('+t.city+')').join(', ')} ${hrTen.length===1?'has':'have'} high late-payment risk. Request post-dated cheques or advance rent under Punjab Rent Restriction Act.`}:null,
+    unpaid.length?{tag:'Collection Needed',txt:`${unpaid.length} tenant(s) unpaid this month: ${unpaid.map(t=>t.name).join(', ')}. Send WhatsApp reminders — very effective in Punjab.`}:null,
+    {tag:'Collection Rate',txt:`Current rate: ${rate}%. ${rate>=80?'Excellent! Portfolio is well managed.':'Consider setting up NACH auto-debit with Punjab banks to improve on-time collection.'}`},
+    {tag:'Market Insight',txt:'Punjab rental market grew 8–12% in 2025. Tenants on 2+ year leases may be paying below current market rates. Review at next renewal.'},
+    {tag:'Legal Protection',txt:'Register all rent agreements via Punjab e-Registration portal. Issue rent receipts for all cash payments — required under Punjab Rent Restriction Act 1949.'},
+    {tag:'Portfolio Score',txt:`Your health score is ${health}/100. ${health>=80?'Keep up the excellent work!':health>=60?'Focus on pending dues and high-risk tenants to improve.':'Immediate action needed — contact defaulters and consider legal notice.'}`},
+  ].filter(Boolean);
+  document.getElementById('recc').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">${recs.map(r=>`<div class="ins"><div class="ins-tag">${r.tag}</div><div class="ins-txt">${r.txt}</div></div>`).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════
+//  REPORTS
+// ═══════════════════════════════════════
+function genReport(){
+  const month=document.getElementById('rm').value;
+  const year=document.getElementById('ry').value;
+  const cityF=document.getElementById('rci').value;
+  const mn=String(MONTHS_LIST.indexOf(month)+1).padStart(2,'0');
+  const key=`${year}-${mn}`;
+  const filt=cityF?tenants.filter(t=>t.city===cityF):tenants;
+  const mPay=payments.filter(p=>p.month===key);
+  const collected=mPay.filter(p=>p.status==='paid'&&filt.some(t=>t.id===p.tid)).reduce((s,p)=>s+p.amount,0);
+  const pending=filt.filter(t=>!mPay.some(p=>p.tid===t.id&&p.status==='paid')).reduce((s,t)=>s+t.rent,0);
+  const paidCnt=filt.filter(t=>mPay.some(p=>p.tid===t.id&&p.status==='paid')).length;
+  const rate=filt.length?Math.round((paidCnt/filt.length)*100):0;
+  document.getElementById('reportc').innerHTML=`
+    <div class="sgrid" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px;">
+      <div class="sc cg"><div class="slb">Collected</div><div class="sv" style="font-size:22px;">₹${collected.toLocaleString('en-IN')}</div></div>
+      <div class="sc cr"><div class="slb">Pending</div><div class="sv" style="font-size:22px;">₹${pending.toLocaleString('en-IN')}</div></div>
+      <div class="sc co"><div class="slb">Tenants</div><div class="sv" style="font-size:22px;">${filt.length}</div></div>
+      <div class="sc ck"><div class="slb">Rate</div><div class="sv" style="font-size:22px;">${rate}%</div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span class="ptt">${month} ${year}${cityF?' — '+cityF:' — All Punjab'}</span></div>
+      <div class="pb" style="padding:0 16px;">
+        <table><thead><tr><th>Tenant</th><th>City</th><th>Unit</th><th>Rent</th><th>Paid Amt</th><th>Date</th><th>Mode</th><th>Status</th></tr></thead>
+        <tbody>${filt.map(t=>{const p=mPay.find(pp=>pp.tid===t.id)||{};
+          return`<tr class="tr"><td>${t.name}</td><td><span class="city-bdg">${t.city}</span></td><td style="font-size:10px;">${t.unit}</td><td style="font-family:'JetBrains Mono',monospace;">₹${t.rent.toLocaleString('en-IN')}</td><td style="font-family:'JetBrains Mono',monospace;">${p.amount?'₹'+p.amount.toLocaleString('en-IN'):'—'}</td><td style="font-size:10px;color:var(--muted2);">${p.date||'—'}</td><td style="font-size:10px;">${p.mode||'—'}</td><td><span class="bdg ${p.status||'pending'}">${p.status||'pending'}</span></td></tr>`;
+        }).join('')}</tbody></table>
+      </div>
+    </div>`;
+}
+
+function dlCSV(){
+  const month=document.getElementById('rm').value;const year=document.getElementById('ry').value;
+  const mn=String(MONTHS_LIST.indexOf(month)+1).padStart(2,'0');const key=`${year}-${mn}`;
+  const mPay=payments.filter(p=>p.month===key);
+  const rows=[['Tenant','City','Locality','Unit','Property','Phone','Email','Standard Rent','Paid Amount','Payment Date','Mode','Billing Month','Status']];
+  tenants.forEach(t=>{const p=mPay.find(pp=>pp.tid===t.id)||{};rows.push([t.name,t.city,t.locality||'',t.unit,t.property||'',t.phone||'',t.email||'',t.rent,p.amount||'',p.date||'',p.mode||'',key,p.status||'pending']);});
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));
+  a.download=`punjabrent-${key}.csv`;a.click();
+  showToast('CSV exported!',`${month} ${year} downloaded`,'ts');
+}
+
+// ═══════════════════════════════════════
+//  ALERTS
+// ═══════════════════════════════════════
+function renderAlerts(){
+  const alerts=genAlerts();const el=document.getElementById('alertsbody');
+  if(!alerts.length){el.innerHTML='<div class="empty"><div class="empty-i">✅</div><div style="font-size:12px;">No alerts — all payments up to date!</div></div>';return;}
+  el.innerHTML=alerts.map(a=>`<div style="display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);">
+    <span style="font-size:16px;flex-shrink:0;">${a.icon}</span>
+    <div style="flex:1;"><div style="font-size:12px;line-height:1.6;">${a.text}</div><div style="font-size:10px;color:var(--muted2);margin-top:1px;">${a.time}</div></div>
+    <button class="btn bg2 bsm" onclick="this.textContent='✓ Sent';this.disabled=true;this.style.color='var(--a2)';showToast('Reminder sent!','Delivered','ts')">Send</button>
+  </div>`).join('');
+}
+
+function sendAll(){
+  const tm=nowMonth();
+  const unpaid=tenants.filter(t=>!payments.some(p=>p.tid===t.id&&p.month===tm&&p.status==='paid'));
+  showToast(`${unpaid.length} reminders sent!`,unpaid.map(t=>t.name).join(', ')||'None pending','ts');
+}
+
+// ═══════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');resetForm();}
+document.querySelectorAll('.moverlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+function showToast(title,msg,cls='ts'){
+  const icons={ts:'✓',te2:'✕',ti:'ℹ'};
+  const t=document.getElementById('toast');
+  document.getElementById('ttitle').textContent=title;
+  document.getElementById('tmsg').textContent=msg;
+  document.getElementById('ticon').textContent=icons[cls]||'✓';
+  t.className=`toast ${cls} show`;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+function handleGS(){
+  const q=document.getElementById('gs').value.toLowerCase();
+  if(q.length>1){go('tenants');document.getElementById('tsrc').value=q;renderT();}
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+document.getElementById('cdate').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+initSample();
+renderDash();
+</script>
+</body>
+</html>
